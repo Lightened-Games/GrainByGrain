@@ -131,7 +131,7 @@ UPSRoundConfig::UPSRoundConfig()
 	Prop(TEXT("cardboard_box_01/SM_ps_cardboard_box_01_2k"), 5380.0f, 110.0f, 18.0f, -25.0f, 1.0f, true, 35.0f);
 	Prop(TEXT("trashbag/SM_ps_trashbag_2k"), 120.0f, 900.0f, 0.0f, 10.0f, 1.0f, true, 35.0f);
 	// Two more guards: one at the yard gate looking into the yard, one by the cell door looking along the block.
-	GuardPosts = { FVector(P(4900.0f, 30.0f) + FVector2D(-190.0f, 140.0f), 90.0f), FVector(DoorLocation + FVector2D(-330.0f, -120.0f), -20.0f) };
+	GuardPosts = { FVector(P(4900.0f, 30.0f) + FVector2D(-190.0f, 140.0f), 90.0f), FVector(DoorLocation + FVector2D(-560.0f, -190.0f), -20.0f) };
 	// Drain covers in the gravel.
 	Prop(TEXT("water_manhole_cover/SM_water_manhole_cover_frame"), 2250.0f, 1900.0f, 0.5f, 0.0f);
 	Prop(TEXT("water_manhole_cover/SM_water_manhole_cover"), 2250.0f, 1900.0f, 1.0f, 0.0f);

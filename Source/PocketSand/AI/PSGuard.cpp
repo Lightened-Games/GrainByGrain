@@ -25,7 +25,7 @@ APSGuard::APSGuard()
 	// Solid body (user 2026-11-09: the hero walked through an NPC): blocks pawns, ignored by cameras, no navigation.
 	Blocker = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Blocker"));
 	Blocker->SetupAttachment(RootComponent);
-	Blocker->InitCapsuleSize(30.0f, 88.0f);
+	Blocker->InitCapsuleSize(42.0f, 88.0f); // wider: the hero never brushes a guard (2026-11-20; was 30)
 	Blocker->SetRelativeLocation(FVector(0.0f, 0.0f, 90.0f));
 	Blocker->SetCollisionProfileName(TEXT("Pawn"));
 	Blocker->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);

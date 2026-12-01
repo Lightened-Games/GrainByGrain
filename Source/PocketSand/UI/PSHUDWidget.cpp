@@ -2,7 +2,6 @@
 
 #include "UI/PSHUDWidget.h"
 #include "Data/PSHUDStyle.h"
-#include "FactoryKit/FactoryKitStyle.h"
 #include "Data/PSRoundConfig.h"
 #include "Framework/PSEventSubsystem.h"
 #include "Framework/PSPlayerController.h"
@@ -81,7 +80,8 @@ IPSSandCarrier* UPSHUDWidget::Carrier() const
 
 FLinearColor UPSHUDWidget::TextC(float Opacity) const
 {
-	return FLinearColor(Style->Text.R, Style->Text.G, Style->Text.B, Style->Text.A * Opacity);
+	// All HUD text is solid (user 2026-11-20: "make sure everything is solid and visible"): the opacity argument is ignored.
+	return FLinearColor(Style->Text.R, Style->Text.G, Style->Text.B, 1.0f);
 }
 
 FText UPSHUDWidget::Clock(float Seconds) const
@@ -141,7 +141,7 @@ UTextBlock* UPSHUDWidget::Txt(const FText& Text, int32 Size, const FLinearColor&
 	Font.LetterSpacing = Tracking;
 	// Thin dark outline + drop shadow: every label reads on bright gravel and sand (user 2026-11-14: "add text shadow").
 	Font.OutlineSettings.OutlineSize = Style ? Style->TextOutlineSize : 1;
-	Font.OutlineSettings.OutlineColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.85f);
+	Font.OutlineSettings.OutlineColor = FLinearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	Block->SetFont(Font);
 	Block->SetColorAndOpacity(FSlateColor(Colour));
 	Block->SetShadowOffset(Style ? Style->TextShadowOffset : FVector2D(1.0f, 1.5f));
@@ -307,7 +307,6 @@ void UPSHUDWidget::BuildObjective()
 	Pad(Col->AddChildToVerticalBox(ObjectiveLabel), FMargin(0, 0, 0, 8));
 	Col->AddChildToVerticalBox(MakeLine(Progress, Style->ProgressWidth, Style->LineThickness, Style->Accent));
 	Place(Col, FAnchors(0, 0), FVector2D(0, 0), FVector2D(Style->Margin, Style->Margin - 6.0f));
-	PlayCorners.Add(Col); // fades out under the end screen
 }
 
 void UPSHUDWidget::BuildClock()
@@ -334,7 +333,6 @@ void UPSHUDWidget::BuildClock()
 	AutoplayText->SetVisibility(ESlateVisibility::Collapsed);
 	if (UVerticalBoxSlot* S = Pad(Col->AddChildToVerticalBox(AutoplayText), FMargin(0, 10, 0, 0))) { S->SetHorizontalAlignment(HAlign_Right); }
 	Place(Col, FAnchors(1, 0), FVector2D(1, 0), FVector2D(-Style->Margin, Style->Margin - 6.0f));
-	PlayCorners.Add(Col); // fades out under the end screen
 }
 
 void UPSHUDWidget::BuildLegend()
@@ -385,7 +383,6 @@ void UPSHUDWidget::BuildTrousers()
 	if (UVerticalBoxSlot* S = Col->AddChildToVerticalBox(TrouserLabel)) { S->SetHorizontalAlignment(HAlign_Right); }
 	// Sits above the FactoryKit "autoplay · any key to take over" hint, which owns the bottom-right corner line.
 	Place(Col, FAnchors(1, 1), FVector2D(1, 1), FVector2D(-Style->Margin, -Style->Margin - Style->CornerHintClearance));
-	PlayCorners.Add(Col); // fades out under the end screen
 }
 
 void UPSHUDWidget::BuildBanner()
@@ -396,11 +393,11 @@ void UPSHUDWidget::BuildBanner()
 		Img->SetRenderOpacity(0.0f);
 	}
 	BannerBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	BannerTitle = Txt(FText::GetEmpty(), Style->HeadlineSize, TextC(), EWeight::Bold, Style->HeadlineTracking);
+	BannerTitle = Txt(FText::GetEmpty(), Style->BannerTitleSize, TextC(), EWeight::Bold, Style->HeadlineTracking);
 	BannerTitle->SetJustification(ETextJustify::Center);
 	BannerRule = Blk(Style->Accent, FVector2D(64.0f, 3.0f));
 	ShearWidget(BannerRule, Style->ChipShear * 2.0f);
-	BannerSub = Txt(FText::GetEmpty(), Style->BodySize, TextC(0.85f), EWeight::Regular, 20);
+	BannerSub = Txt(FText::GetEmpty(), Style->BannerSubSize, TextC(0.85f), EWeight::Regular, 20);
 	BannerSub->SetJustification(ETextJustify::Center);
 	if (UVerticalBoxSlot* S = BannerBox->AddChildToVerticalBox(BannerTitle)) { S->SetHorizontalAlignment(HAlign_Center); }
 	if (UVerticalBoxSlot* S = Pad(BannerBox->AddChildToVerticalBox(BannerRule), FMargin(0, 6, 0, 10))) { S->SetHorizontalAlignment(HAlign_Center); }
@@ -486,20 +483,6 @@ void UPSHUDWidget::BuildTags()
 	Float(DoorTag);
 }
 
-UHorizontalBox* UPSHUDWidget::KeyChip(const FText& Key, const FText& Label, UTextBlock** OutLabel)
-{
-	UHorizontalBox* H = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-	UBorder* Cap = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-	Cap->SetBrush(FactoryKitStyle::BoxBrush(FLinearColor(0.0f, 0.0f, 0.0f, 0.5f), Style->Accent * FLinearColor(1, 1, 1, 0.95f), 4.0f, 1.5f));
-	Cap->SetPadding(FMargin(10.0f, 3.0f, 10.0f, 4.0f));
-	Cap->SetContent(Txt(Key, Style->LabelSize + 2, TextC(), EWeight::Bold, 60));
-	H->AddChildToHorizontalBox(Cap)->SetVerticalAlignment(VAlign_Center);
-	UTextBlock* L = Txt(Label, Style->LabelSize + 4, TextC(), EWeight::Bold, Style->LabelTracking);
-	if (UHorizontalBoxSlot* S = H->AddChildToHorizontalBox(L)) { S->SetVerticalAlignment(VAlign_Center); S->SetPadding(FMargin(12.0f, 0, 0, 0)); }
-	if (OutLabel) { *OutLabel = L; }
-	return H;
-}
-
 void UPSHUDWidget::BuildEnd()
 {
 	Dim = Blk(FLinearColor(0.0f, 0.0f, 0.004f, Style->EndDimOpacity), FVector2D(8.0f));
@@ -514,76 +497,22 @@ void UPSHUDWidget::BuildEnd()
 	{
 		Img->SetRenderOpacity(0.0f);
 	}
-	// Story moment, lower left (reference: "ABOARD KESTREL / Juno Vale is going home"): headline, accent rule, story line.
 	EndBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	EndTitle = Txt(FText::GetEmpty(), FMath::RoundToInt(Style->HeadlineSize * 1.45f), TextC(), EWeight::Bold, Style->HeadlineTracking);
-	EndReason = Txt(FText::GetEmpty(), Style->BodySize, Style->Accent * 1.3f, EWeight::Regular, 40);
-	EndBox->AddChildToVerticalBox(EndTitle);
-	Pad(EndBox->AddChildToVerticalBox(Blk(Style->Accent, FVector2D(140.0f, 3.0f))), FMargin(4, 6, 0, 14));
-	Pad(EndBox->AddChildToVerticalBox(EndReason), FMargin(4, 0, 0, 0));
+	EndTitle = Txt(FText::GetEmpty(), Style->HeadlineSize, TextC(), EWeight::Bold, Style->HeadlineTracking + 120);
+	EndReason = Txt(FText::GetEmpty(), Style->BodySize, TextC(1.0f), EWeight::Regular, 20);
+	EndStats = Txt(FText::GetEmpty(), Style->LabelSize, TextC(0.75f), EWeight::Bold, Style->LabelTracking);
+	EndPrompt = Txt(LOCTEXT("EndPrompt", "R    RESTART"), Style->BodySize, TextC(), EWeight::Bold, Style->LabelTracking);
+	for (UTextBlock* T : { EndTitle.Get(), EndReason.Get(), EndStats.Get(), EndPrompt.Get() })
+	{
+		T->SetJustification(ETextJustify::Center);
+	}
+	if (UVerticalBoxSlot* S = EndBox->AddChildToVerticalBox(EndTitle)) { S->SetHorizontalAlignment(HAlign_Center); }
+	if (UVerticalBoxSlot* S = Pad(EndBox->AddChildToVerticalBox(EndReason), FMargin(0, 10, 0, 28))) { S->SetHorizontalAlignment(HAlign_Center); }
+	if (UVerticalBoxSlot* S = Pad(EndBox->AddChildToVerticalBox(EndStats), FMargin(0, 0, 0, 30))) { S->SetHorizontalAlignment(HAlign_Center); }
+	if (UVerticalBoxSlot* S = EndBox->AddChildToVerticalBox(EndPrompt)) { S->SetHorizontalAlignment(HAlign_Center); }
 	EndBox->SetRenderOpacity(0.0f);
 	EndBox->SetVisibility(ESlateVisibility::HitTestInvisible);
-	Place(EndBox, FAnchors(0.0f, 1.0f), FVector2D(0.0f, 1.0f), FVector2D(Style->Margin * 2.0f, -Style->Margin * 2.2f));
-
-	// The report, right of centre (reference: FLIGHT LOG panel with stat rows, grade badge and two buttons).
-	const float W = 600.0f;
-	EndPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-	EndPanel->SetBrush(FactoryKitStyle::BoxBrush(FLinearColor(0.012f, 0.016f, 0.024f, 0.9f), Style->Accent * FLinearColor(1, 1, 1, 0.55f), 6.0f, 1.5f));
-	EndPanel->SetPadding(FMargin(34.0f, 28.0f));
-	UVerticalBox* P = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	EndPanel->SetContent(P);
-	UHorizontalBox* Head = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-	if (UHorizontalBoxSlot* S = Head->AddChildToHorizontalBox(Txt(LOCTEXT("ReportHead", "YARD REPORT"), Style->BodySize + 4, TextC(), EWeight::Bold, 160)))
-	{
-		S->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-	}
-	if (UHorizontalBoxSlot* S = Head->AddChildToHorizontalBox(Txt(LOCTEXT("ReportBlock", "BLOCK C / CELL 14"), Style->LabelSize, TextC(Style->SecondaryOpacity), EWeight::Bold, 80)))
-	{
-		S->SetVerticalAlignment(VAlign_Center);
-		S->SetPadding(FMargin(24.0f, 0, 0, 0));
-	}
-	P->AddChildToVerticalBox(Head);
-	Pad(P->AddChildToVerticalBox(Blk(Style->Accent, FVector2D(W, 2.0f))), FMargin(0, 10, 0, 8));
-	static const FText Labels[] = {
-		LOCTEXT("RowTime", "TIME IN THE YARD"), LOCTEXT("RowBags", "BAGS GONE"), LOCTEXT("RowFound", "PATCHES FOUND"),
-		LOCTEXT("RowTrips", "TRIPS TO THE DOOR"), LOCTEXT("RowClose", "CLOSEST CALL"), LOCTEXT("RowWhere", "MOST SAND IN") };
-	EndValues.Reset();
-	for (const FText& Lb : Labels)
-	{
-		UHorizontalBox* R = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-		if (UHorizontalBoxSlot* S = R->AddChildToHorizontalBox(Txt(Lb, Style->LabelSize + 2, TextC(Style->SecondaryOpacity), EWeight::Bold, Style->LabelTracking)))
-		{
-			S->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-			S->SetVerticalAlignment(VAlign_Center);
-		}
-		UTextBlock* V = Txt(FText::GetEmpty(), Style->BodySize + 2, TextC(), EWeight::Bold, 60);
-		R->AddChildToHorizontalBox(V)->SetVerticalAlignment(VAlign_Center);
-		EndValues.Add(V);
-		Pad(P->AddChildToVerticalBox(R), FMargin(0, 7, 0, 7));
-		P->AddChildToVerticalBox(Blk(FLinearColor(1, 1, 1, 0.1f), FVector2D(W, 1.0f)));
-	}
-	// Verdict stamp (a rubber stamp in the world's voice) and the two buttons as keycaps.
-	UHorizontalBox* Foot = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-	UVerticalBox* Verdict = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	Verdict->AddChildToVerticalBox(Txt(LOCTEXT("VerdictHead", "WARDEN'S VERDICT"), Style->LabelSize, TextC(Style->SecondaryOpacity), EWeight::Bold, Style->LabelTracking));
-	EndStamp = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-	EndStamp->SetPadding(FMargin(18.0f, 4.0f, 18.0f, 6.0f));
-	EndRank = Txt(FText::GetEmpty(), Style->HeadlineSize, Style->Accent, EWeight::Bold, 200);
-	EndStamp->SetContent(EndRank);
-	EndStamp->SetRenderTransformAngle(-7.0f);
-	if (UVerticalBoxSlot* VS = Pad(Verdict->AddChildToVerticalBox(EndStamp), FMargin(4, 10, 0, 0))) { VS->SetHorizontalAlignment(HAlign_Left); }
-	Foot->AddChildToHorizontalBox(Verdict)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-	UVerticalBox* Buttons = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	UTextBlock* RestartLabel = nullptr;
-	Pad(Buttons->AddChildToVerticalBox(KeyChip(LOCTEXT("KeyR", "R"), LOCTEXT("EndRetry", "TRY AGAIN"), &RestartLabel)), FMargin(0, 0, 0, 12));
-	EndPrompt = RestartLabel;
-	Buttons->AddChildToVerticalBox(KeyChip(LOCTEXT("KeyEsc", "ESC"), LOCTEXT("EndMenu", "MENU")));
-	Foot->AddChildToHorizontalBox(Buttons)->SetVerticalAlignment(VAlign_Bottom);
-	Pad(P->AddChildToVerticalBox(Foot), FMargin(0, 22, 0, 0));
-	EndPanel->SetRenderOpacity(0.0f);
-	EndPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
-	Place(EndPanel, FAnchors(1.0f, 0.5f), FVector2D(1.0f, 0.5f), FVector2D(-Style->Margin * 2.0f, -20.0f));
-	EndStats = nullptr;
+	Place(EndBox, FAnchors(0.5f, 0.45f), FVector2D(0.5f, 0.5f), FVector2D::ZeroVector);
 }
 
 // ---------------------------------------------------------------------------------------------- events
@@ -702,38 +631,12 @@ void UPSHUDWidget::HandleState(EPSMatchState State, EPSDefeat Reason)
 		Line = FText::Format(LOCTEXT("WhistleLine", "Yard time's over. Inspection found {0} {0}|plural(one=bag,other=bags) of sand."), Left);
 	}
 	const FPSStats& S = M->PS_Stats();
-	const bool bWin = State == EPSMatchState::Victory;
-	// Where most sand went, in the yard's words.
-	FName BestKey;
-	float BestAmt = 0.0f;
-	for (const TPair<FName, float>& KV : S.PouredBySurface) { if (KV.Value > BestAmt) { BestAmt = KV.Value; BestKey = KV.Key; } }
-	const FString K = BestKey.ToString();
-	const FText Where = BestAmt <= 0.0f ? LOCTEXT("WhereNone", "NOWHERE") : K.StartsWith(TEXT("Bed")) ? LOCTEXT("WhereBeds", "THE SOIL BEDS")
-		: K.StartsWith(TEXT("Puddle")) ? LOCTEXT("WherePuddle", "THE PUDDLES") : K == TEXT("Court") ? LOCTEXT("WhereCourt", "THE COURT")
-		: K == TEXT("Pit") ? LOCTEXT("WherePit", "THE JUMP PIT") : LOCTEXT("WhereGravel", "UNDER THE CROWD");
-	const FText Values[] = {
-		Clock(M->PS_Elapsed()),
-		FText::Format(LOCTEXT("ValBags", "{0} / {1}"), M->PS_BagsGone(), Cfg->BagsTotal),
-		FText::Format(LOCTEXT("ValFound", "{0} / {1}"), S.Strikes, Cfg->StrikesToLose),
-		FText::AsNumber(S.Trips),
-		FText::Format(LOCTEXT("ValClose", "{0} %"), FMath::RoundToInt(S.PeakSuspicion * 100.0f)),
-		Where };
-	for (int32 I = 0; I < EndValues.Num() && I < UE_ARRAY_COUNT(Values); ++I)
-	{
-		EndValues[I]->SetText(Values[I]);
-	}
-	if (EndValues.IsValidIndex(2)) { EndValues[2]->SetColorAndOpacity(FSlateColor(S.Strikes > 0 ? Style->Danger * 1.4f : TextC())); }
-	// Verdict stamp: GHOST (clean win), LUCKY (won with finds), TOO SLOW (whistle), BUSTED (found or caught).
-	const FText Rank = bWin ? (S.Strikes == 0 ? LOCTEXT("RankGhost", "GHOST") : LOCTEXT("RankLucky", "LUCKY"))
-		: (Reason == EPSDefeat::Found || Reason == EPSDefeat::Caught ? LOCTEXT("RankBusted", "BUSTED") : LOCTEXT("RankSlow", "TOO SLOW"));
-	const FLinearColor StampC = bWin ? Style->Accent * 1.25f : Style->Danger * 1.5f;
-	EndRank->SetText(Rank);
-	EndRank->SetColorAndOpacity(FSlateColor(StampC));
-	EndStamp->SetBrush(FactoryKitStyle::BoxBrush(FLinearColor(StampC.R, StampC.G, StampC.B, 0.08f), StampC, 3.0f, 3.0f));
+	EndStats->SetText(FText::Format(LOCTEXT("EndStats", "TIME {0}      BAGS {1} / {2}      FOUND {3} / {4}"),
+		Clock(M->PS_Elapsed()), M->PS_BagsGone(), Cfg->BagsTotal, S.Strikes, Cfg->StrikesToLose));
 	EndTitle->SetText(Title);
 	EndTitle->SetColorAndOpacity(FSlateColor(State == EPSMatchState::Victory ? TextC() : Style->Danger * 1.4f)); // coral sits near the danger red: victory reads white
 	EndReason->SetText(Line);
-	EndPrompt->SetText(bWin ? LOCTEXT("EndAgain", "PLAY AGAIN") : LOCTEXT("EndRetry", "TRY AGAIN"));
+	EndPrompt->SetText(State == EPSMatchState::Victory ? LOCTEXT("EndRestart", "R    RESTART") : LOCTEXT("EndRetry", "R    TRY AGAIN"));
 	EndAge = 0.0f;
 	BannerQueue.Reset();
 	BannerAge = -1.0f;
@@ -1062,6 +965,15 @@ void UPSHUDWidget::UpdateTags(float Dt)
 			}
 		}
 	}
+	// The SEEN warning over the hero's head wins over any world tag (2026-11-20 video review: SEEN sat on SOIL).
+	if (Hero && SuspicionAlpha > 0.01f)
+	{
+		FVector2D Head;
+		if (Project(Hero->GetActorLocation() + FVector(0.0f, 0.0f, 150.0f), Head))
+		{
+			Busy.Add(FBox2D(Head - FVector2D(170.0f, 70.0f), Head + FVector2D(170.0f, 40.0f)));
+		}
+	}
 	for (FWorldTag& T : Tags)
 	{
 		T.Shown = FMath::FInterpTo(T.Shown, T.Fraction, Dt, 6.0f);
@@ -1105,7 +1017,7 @@ void UPSHUDWidget::UpdateTags(float Dt)
 	// Door tag: loud when the trousers are empty and bags are waiting.
 	const IPSSandCarrier* C = Carrier();
 	const bool bDoor = St == EPSMatchState::Active && M->PS_BagsInCell() > 0 && C && C->PS_Carried() < Cfg->MaxCarried && EndAge < 0.0f;
-	DoorAlpha = FMath::FInterpConstantTo(DoorAlpha, bDoor ? (C->PS_Carried() == 0 ? 1.0f : 0.45f) : 0.0f, Dt, 5.0f);
+	DoorAlpha = FMath::FInterpConstantTo(DoorAlpha, bDoor && BannerAge < 0.0f ? (C->PS_Carried() == 0 ? 1.0f : 0.45f) : 0.0f, Dt, 5.0f);
 	FVector2D DP;
 	if (DoorAlpha > 0.01f && Project(FVector(Cfg->DoorLocation.X, Cfg->DoorLocation.Y - 60.0f, 330.0f), DP))
 	{
@@ -1171,18 +1083,6 @@ void UPSHUDWidget::UpdateEnd(float Dt)
 	}
 	Dim->SetRenderOpacity(A);
 	EndBox->SetRenderOpacity(A);
-	for (UWidget* W : PlayCorners)
-	{
-		if (W) { W->SetRenderOpacity(1.0f - A); }
-	}
-	if (EndPanel)
-	{
-		EndPanel->SetVisibility(A > 0.01f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden); // outlines ignore opacity
-		EndPanel->SetRenderOpacity(A);
-		FWidgetTransform PT;
-		PT.Translation = FVector2D((1.0f - A) * 30.0f, 0.0f);
-		EndPanel->SetRenderTransform(PT);
-	}
 	for (UImage* Img : EndBand)
 	{
 		Img->SetRenderOpacity(A);

@@ -119,13 +119,6 @@ private:
 	UPROPERTY() TObjectPtr<UTextBlock> EndReason;
 	UPROPERTY() TObjectPtr<UTextBlock> EndStats;
 	UPROPERTY() TObjectPtr<UTextBlock> EndPrompt;
-	/** End screen as an in-world report (user 2026-11-17 references: flight-log panel, stat rows, grade badge). */
-	UPROPERTY() TObjectPtr<class UBorder> EndPanel;
-	UPROPERTY() TObjectPtr<class UBorder> EndStamp;
-	UPROPERTY() TObjectPtr<UTextBlock> EndRank;
-	UPROPERTY() TArray<TObjectPtr<UTextBlock>> EndValues;
-	UPROPERTY() TArray<TObjectPtr<UWidget>> PlayCorners;
-	UHorizontalBox* KeyChip(const FText& Key, const FText& Label, UTextBlock** OutLabel = nullptr);
 	UPROPERTY() TObjectPtr<UVerticalBox> SuspicionBox;
 	UPROPERTY() TObjectPtr<UTextBlock> SuspicionWord;
 	UPROPERTY() TObjectPtr<UVerticalBox> DoorTag;

@@ -41,6 +41,8 @@ public:
 	/** Walking direction smoothing (per second) and the radius within which the bot steps around people. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float SteerSmoothing = 5.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float PeopleAvoidRadius = 170.0f;
+	/** Never pass closer than this to anyone (centre to centre, cm), even alongside. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float PeopleClearance = 120.0f;
 	/** Parked on a spot but unable to pour (watched, no room, probe nearby) this long -> try somewhere else. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float MaxParkSeconds = 4.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float AvoidSeconds = 8.0f;

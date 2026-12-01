@@ -67,7 +67,7 @@ void UPSVisionComponent::BuildCone()
 	if (UMaterialInterface* M = PSArt::Mat(EPSMat::Cone))
 	{
 		ConeMID = UMaterialInstanceDynamic::Create(M, this);
-		ConeMID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.75f, 0.065f, 0.045f));
+		ConeMID->SetVectorParameterValue(TEXT("Color"), CalmColor);
 		ConeMID->SetScalarParameterValue(TEXT("Opacity"), ConeOpacity);
 		Cone->SetMaterial(0, ConeMID);
 	}
@@ -143,6 +143,10 @@ void UPSVisionComponent::SetConeLook(float Alert, bool bShow)
 	}
 	if (ConeMID)
 	{
-		ConeMID->SetScalarParameterValue(TEXT("Opacity"), FMath::Lerp(ConeOpacity, AlertOpacity, FMath::Clamp(Alert, 0.0f, 1.0f)));
+		// Calm: a soft warm torch-light pool. Alerted: it turns red (2026-11-20 video review: the always-red cones read as
+		// red stains on the ground in the shade).
+		const float A = FMath::Clamp(Alert, 0.0f, 1.0f);
+		ConeMID->SetScalarParameterValue(TEXT("Opacity"), FMath::Lerp(ConeOpacity, AlertOpacity, A));
+		ConeMID->SetVectorParameterValue(TEXT("Color"), FMath::Lerp(CalmColor, AlertColor, A));
 	}
 }

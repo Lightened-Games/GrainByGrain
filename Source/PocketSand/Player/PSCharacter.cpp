@@ -232,6 +232,25 @@ void APSCharacter::Tick(float DeltaSeconds)
 	}
 	UpdateSpeed();
 	const float Speed = GetVelocity().Size2D();
+	// Chase arm: a wider probe than the boom's own sees walls coming, so the camera eases in early and drifts back out
+	// slowly; the boom's collision test stays on as the safety net. QA portrait arms (-PSCamArm) are left alone.
+	if (Cfg->bThirdPerson && !FParse::Param(FCommandLine::Get(), TEXT("PSCamArm")) && !FString(FCommandLine::Get()).Contains(TEXT("PSCamArm=")))
+	{
+		PourCam = FMath::FInterpTo(PourCam, Pour && Pour->IsPouring() ? 1.0f : 0.0f, DeltaSeconds, PourCamBlend);
+		Boom->TargetOffset = FVector(0.0f, 0.0f, Cfg->CameraPivot.Z - PourPivotDrop * PourCam);
+		const FVector Pivot = Boom->GetComponentLocation() + Boom->TargetOffset;
+		const FVector Back = -Boom->GetTargetRotation().Vector();
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(PSArmProbe), false, this);
+		FHitResult Hit;
+		float Want = Cfg->CameraArm;
+		if (GetWorld()->SweepSingleByChannel(Hit, Pivot, Pivot + Back * Cfg->CameraArm, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(ArmProbeRadius), Q))
+		{
+			Want = FMath::Max(ArmMin, Hit.Distance - 10.0f);
+		}
+		Want = FMath::Min(Want, Cfg->CameraArm * FMath::Lerp(1.0f, PourArmMul, PourCam));
+		SmoothArm = SmoothArm < 0.0f ? Want : FMath::FInterpTo(SmoothArm, Want, DeltaSeconds, Want < SmoothArm ? ArmInSpeed : ArmOutSpeed);
+		Boom->TargetArmLength = SmoothArm;
+	}
 	// QA (-PSNoWaddle): isolates the clip from the procedural waddle in gait measurements.
 	static const bool bNoWaddle = FParse::Param(FCommandLine::Get(), TEXT("PSNoWaddle"));
 	Body->SetLocomotion(Speed, PS_IsWaddling() && !bNoWaddle ? 1.0f : 0.0f);
@@ -291,7 +310,12 @@ void APSCharacter::Tick(float DeltaSeconds)
 		if (FxClock >= TrickleFxInterval)
 		{
 			FxClock = 0.0f;
-			PSFeedback::Vfx(this, TEXT("Trickle"), Foot + FVector(0.0f, 0.0f, 8.0f), FRotator(-90.0f, 0.0f, 0.0f), TrickleFxScale);
+			{
+				// Alternate legs: the sand pours out of each trouser hem and falls to the ground (visible on camera).
+				const float Side = (TrickleSide++ % 2) ? 1.0f : -1.0f;
+				const FVector Hem = FVector(GetActorLocation().X, GetActorLocation().Y, Foot.Z) + GetActorRightVector() * (Side * TrickleLegGap) + FVector(0.0f, 0.0f, TrickleHemHeight);
+				PSFeedback::Vfx(this, TEXT("Trickle"), Hem, FRotator(-90.0f, 0.0f, 0.0f), TrickleFxScale);
+			}
 		}
 	}
 	if (UPSCrowdDirectorComponent* Crowd = M ? M->PS_Crowd() : nullptr)

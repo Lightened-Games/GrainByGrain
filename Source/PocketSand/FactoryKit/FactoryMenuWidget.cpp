@@ -107,10 +107,7 @@ void UFactoryMenuWidget::BuildTree()
 		UTextBlock* Tag = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("Tagline"));
 		FactoryKitStyle::Apply(Tag, S->BodyTypeface, S->TaglineSize, S->AccentColor, S->TaglineLetterSpacing);
 		Tag->SetText(S->Tagline);
-		// Tagline trailed by a thin accent rule (reference: "SIXTY SECONDS OF AIR ----").
-		UHorizontalBox* TagRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-		TagRow->AddChildToHorizontalBox(Tag)->SetVerticalAlignment(VAlign_Center);
-		UVerticalBoxSlot* TS = Column->AddChildToVerticalBox(TagRow);
+		UVerticalBoxSlot* TS = Column->AddChildToVerticalBox(Tag);
 		TS->SetPadding(FMargin(4.0f, 0.0f, 0.0f, 0.0f));
 		TS->SetHorizontalAlignment(HAlign);
 	}
@@ -209,17 +206,7 @@ void UFactoryMenuWidget::AddRow(EItem Item)
 		VS->SetVerticalAlignment(VAlign_Center);
 	}
 	Hit->SetContent(H);
-	Hit->SetPadding(FMargin(14.0f, bMain ? 9.0f : 6.0f, 24.0f, bMain ? 9.0f : 6.0f));
-	// Wide selection band behind the row (reference: highlighted START FLIGHT bar) with a hairline divider below.
-	USizeBox* Wide = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	Wide->SetMinDesiredWidth(bMain ? S->MenuRowWidth : S->MenuRowWidth * 1.6f);
-	Wide->AddChild(Hit);
-	UVerticalBox* RowBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	RowBox->AddChildToVerticalBox(Wide);
-	UImage* Divider = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-	Divider->SetBrush(FactoryKitStyle::SizedBrush(FVector2D(bMain ? S->MenuRowWidth : S->MenuRowWidth * 1.6f, 1.0f), FLinearColor(1, 1, 1, 0.12f)));
-	RowBox->AddChildToVerticalBox(Divider);
-	List->AddChildToVerticalBox(RowBox)->SetHorizontalAlignment(HAlign);
+	List->AddChildToVerticalBox(Hit)->SetHorizontalAlignment(HAlign);
 	Rows.Add({ Item, Hit, T, Bar, V, 0.0f });
 }
 
@@ -406,9 +393,6 @@ void UFactoryMenuWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 		R.Text->SetColorAndOpacity(FSlateColor(C));
 		R.Text->SetRenderTranslation(FVector2D(S->SelectedSlidePx * R.Sel, 0.0f));
 		R.Bar->SetRenderOpacity(R.Sel);
-		// The band: accent wash fading in with selection, a touch stronger on press.
-		const FLinearColor Band = S->AccentColor;
-		R.HitArea->SetBrushColor(FLinearColor(Band.R, Band.G, Band.B, (0.22f + 0.25f * Flash) * R.Sel));
 		if (R.Value)
 		{
 			R.Value->SetColorAndOpacity(FSlateColor(FMath::Lerp(S->DimColor, S->AccentColor, R.Sel)));

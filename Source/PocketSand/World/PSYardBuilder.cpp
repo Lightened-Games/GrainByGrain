@@ -945,7 +945,7 @@ void APSYardBuilder::BuildProps()
 			for (int32 J = 0; J < 4; ++J)
 			{
 				const float U = R.FRandRange(-Rg.HalfSize.X + 40.0f, Rg.HalfSize.X - 40.0f);
-				AddProp(TEXT("shrub_04/SM_ps_shrub_04_1k"), FVector(Rg.Center + FVector2D(U, (J % 2 ? 1.0f : -1.0f) * (Rg.HalfSize.Y + 30.0f)), 0.0f), R.FRandRange(0.0f, 360.0f), R.FRandRange(1.6f, 2.2f), false);
+				if (false) AddProp(TEXT("shrub_04/SM_ps_shrub_04_1k"), FVector(Rg.Center + FVector2D(U, (J % 2 ? 1.0f : -1.0f) * (Rg.HalfSize.Y + 30.0f)), 0.0f), R.FRandRange(0.0f, 360.0f), R.FRandRange(1.6f, 2.2f), false);
 			}
 		}
 		// Hydrant and a garden tap on the cell block wall by the west beds.

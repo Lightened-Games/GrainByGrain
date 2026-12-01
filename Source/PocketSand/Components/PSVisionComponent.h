@@ -23,7 +23,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float Range = 1500.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float HalfAngle = 40.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float EyeHeight = 165.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float ConeOpacity = 0.12f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float ConeOpacity = 0.07f; // softer calm pool (2026-11-20; was 0.12)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") FLinearColor CalmColor = FLinearColor(1.0f, 0.88f, 0.62f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") FLinearColor AlertColor = FLinearColor(0.75f, 0.065f, 0.045f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float AlertOpacity = 0.26f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") int32 ConeSegments = 20;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float ConeLift = 3.0f;

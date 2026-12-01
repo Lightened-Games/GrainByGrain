@@ -109,6 +109,11 @@ FVector2D UPSAutoplayComponent::Steer(IPSMatchInfo* M, const FVector2D& Me, cons
 		const FVector2D O(It->GetActorLocation());
 		const FVector2D ToO = O - Me;
 		const float L = ToO.Size();
+		// Sideways clearance too (2026-11-20 video review: the hero walked shoulder to shoulder with a guard).
+		if (L > 1.0f && L < PeopleClearance)
+		{
+			Dir = (Dir - ToO / L * (1.0f - L / PeopleClearance) * 1.2f).GetSafeNormal();
+		}
 		if (L > 1.0f && L < PeopleAvoidRadius && FVector2D::DotProduct(ToO / L, Dir) > 0.2f && L < D.Size())
 		{
 			FVector2D Side(-ToO.Y / L, ToO.X / L);

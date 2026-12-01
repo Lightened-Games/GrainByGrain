@@ -33,7 +33,8 @@ void UFactoryLegendWidget::BuildTree()
 	SetMenuPlacement(bMenuPlacement);
 
 	FlashText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("KeyFlash"));
-	FactoryKitStyle::Apply(FlashText, S->TitleTypeface, S->SmallSize, S->AccentColor, 80);
+	// Big enough to read in the video (2026-11-20 video review: the key flash was too small to see).
+	FactoryKitStyle::Apply(FlashText, S->TitleTypeface, FMath::RoundToInt(S->SmallSize * 1.9f), S->AccentColor, 80);
 	UCanvasPanelSlot* FS = Root->AddChildToCanvas(FlashText);
 	FS->SetAnchors(FAnchors(0.0f, 1.0f));
 	FS->SetAlignment(FVector2D(0.0f, 1.0f));
@@ -42,18 +43,7 @@ void UFactoryLegendWidget::BuildTree()
 	FlashText->SetRenderOpacity(0.0f);
 
 	Rows.Reset();
-	UHorizontalBox* Strip = nullptr;
-	if (S->bLegendBottomRow)
-	{
-		Strip = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("LegendStrip"));
-		// A dark band behind the row so the labels read on bright gravel (reference: control bar on a dark strip).
-		UBorder* Band = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("LegendBand"));
-		Band->SetBrush(FactoryKitStyle::BoxBrush(FLinearColor(0.0f, 0.0f, 0.0f, 0.62f), FLinearColor(1.0f, 1.0f, 1.0f, 0.08f), 6.0f, 1.0f));
-		Band->SetPadding(FMargin(26.0f, 10.0f, 0.0f, 10.0f));
-		Band->SetContent(Strip);
-		List->AddChildToVerticalBox(Band);
-	}
-	if (!S->LegendTitle.IsEmpty() && !Strip)
+	if (!S->LegendTitle.IsEmpty())
 	{
 		UTextBlock* Head = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("LegendTitle"));
 		FactoryKitStyle::Apply(Head, S->TitleTypeface, S->SmallSize, S->AccentColor, 120);
@@ -65,34 +55,18 @@ void UFactoryLegendWidget::BuildTree()
 	{
 		UHorizontalBox* H = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		USizeBox* KeyBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		KeyBox->SetMinDesiredWidth(S->bLegendBottomRow ? 0.0f : S->SmallSize * 6.0f); // key column fits "MOUSE" / "SPACE" (PlazaDuty lesson)
+		KeyBox->SetMinDesiredWidth(S->SmallSize * 6.0f); // key column fits "MOUSE" / "SPACE" (PlazaDuty lesson)
 		UTextBlock* K = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 		FactoryKitStyle::Apply(K, S->TitleTypeface, S->SmallSize, S->TextColor, 80);
 		K->SetText(R.KeyText);
-		// Keycap chip (reference: outlined key boxes before each action).
-		UBorder* Cap = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-		Cap->SetBrush(FactoryKitStyle::BoxBrush(FLinearColor(0.0f, 0.0f, 0.0f, 0.45f), S->AccentColor * FLinearColor(1, 1, 1, 0.9f), 4.0f, 1.5f));
-		Cap->SetPadding(FMargin(8.0f, 2.0f, 8.0f, 3.0f));
-		Cap->SetHorizontalAlignment(HAlign_Center);
-		Cap->SetContent(K);
-		K->SetJustification(ETextJustify::Center);
-		KeyBox->AddChild(Cap);
-		UHorizontalBoxSlot* KS = H->AddChildToHorizontalBox(KeyBox);
-		KS->SetPadding(FMargin(0.0f, 0.0f, 12.0f, 0.0f));
-		KS->SetVerticalAlignment(VAlign_Center);
+		KeyBox->AddChild(K);
+		H->AddChildToHorizontalBox(KeyBox);
 		UTextBlock* L = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 		FactoryKitStyle::Apply(L, S->BodyTypeface, S->SmallSize, S->DimColor, 60);
 		L->SetText(R.Label);
-		H->AddChildToHorizontalBox(L)->SetVerticalAlignment(VAlign_Center);
-		if (Strip)
-		{
-			Strip->AddChildToHorizontalBox(H)->SetPadding(FMargin(0.0f, 0.0f, 34.0f, 0.0f));
-		}
-		else
-		{
-			UVerticalBoxSlot* VS = List->AddChildToVerticalBox(H);
-			VS->SetPadding(FMargin(0.0f, 3.0f));
-		}
+		H->AddChildToHorizontalBox(L);
+		UVerticalBoxSlot* VS = List->AddChildToVerticalBox(H);
+		VS->SetPadding(FMargin(0.0f, 3.0f));
 		Rows.Add({ R, K, L, 0.0f });
 	}
 
@@ -148,14 +122,6 @@ void UFactoryLegendWidget::SetMenuPlacement(bool bMenu)
 		return;
 	}
 	const UFactoryKitSettings* S = UFactoryKitSettings::Get();
-	if (bMenu && S->bLegendBottomRow)
-	{
-		// One centred row along the bottom, above the ENTER / ESC hint line.
-		LS->SetAnchors(FAnchors(0.5f, 1.0f));
-		LS->SetAlignment(FVector2D(0.5f, 1.0f));
-		LS->SetPosition(FVector2D(0.0f, -S->LegendMargin.Y - S->SmallSize * 2.4f));
-		return;
-	}
 	LS->SetAnchors(FAnchors(bMenu ? 1.0f : 0.0f, 1.0f));
 	LS->SetAlignment(FVector2D(bMenu ? 1.0f : 0.0f, 1.0f));
 	LS->SetPosition(bMenu ? FVector2D(-S->LegendMargin.X, -S->LegendMargin.Y - S->MenuLegendLift) : FVector2D(S->LegendMargin.X, -S->LegendMargin.Y));
@@ -180,17 +146,11 @@ void UFactoryLegendWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 		R.Glow = FMath::Max(0.0f, R.Glow - InDeltaTime / FMath::Max(S->LegendPulseSeconds, 0.05f));
 		const float G = FMath::InterpEaseOut(0.0f, 1.0f, R.Glow, 2.0f);
 		R.Key->SetColorAndOpacity(FSlateColor(FMath::Lerp(S->TextColor, S->AccentColor, G)));
-		R.Label->SetColorAndOpacity(FSlateColor(S->TextColor));
+		R.Label->SetColorAndOpacity(FSlateColor(FMath::Lerp(S->DimColor, S->TextColor, G)));
 		R.Key->SetRenderOpacity(LegendAlpha);
 		R.Label->SetRenderOpacity(LegendAlpha);
 	}
 	if (HeadText) { HeadText->SetRenderOpacity(LegendAlpha); }
-	if (List)
-	{
-		// Rounded-box outlines ignore render opacity: hide the list outright once it has faded (keycaps showed empty in play).
-		List->SetRenderOpacity(LegendAlpha);
-		List->SetVisibility(LegendAlpha > 0.01f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
-	}
 	if (FlashText)
 	{
 		// Pressed keys, newest first, each fading over KeyFlashSeconds.

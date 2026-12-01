@@ -21,7 +21,7 @@ public:
 	// ---------------------------------------------------------------- round
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") float RoundSeconds = 120.0f; // PROVISIONAL: back with 12 inmates (2026-11-14); 135 was for 16
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") float CountdownSeconds = 3.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") int32 BagsTotal = 12;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") int32 BagsTotal = 6; // user 2026-11-20: "make it 6 bags"; was 12
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") int32 MaxCarried = 2;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") float LoadSecondsPerBag = 1.0f; // fits the reach-and-take clip (2026-11-10)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning|Round") float LoadRadius = 260.0f;

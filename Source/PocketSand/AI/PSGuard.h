@@ -46,7 +46,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float ArriveRadius = 70.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float AgentRadius = 58.0f; // body + the baton reach: no clipping chairs or props (2026-11-14; was 40)
 	/** Closest a guard walks to the hero (centre to centre, cm): bodies and baton never overlap him. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float HeroClearance = 95.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float HeroClearance = 150.0f; // a clear body-width gap (2026-11-20 video review; was 95)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") float ScanInterval = 0.2f;
 	/** Prop placement on the UAL rig (head / hand_r bone space). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning") FTransform CapOffset = FTransform(FRotator::ZeroRotator, FVector(0.0f, 2.0f, 15.0f), FVector(0.215f, 0.235f, 0.075f));

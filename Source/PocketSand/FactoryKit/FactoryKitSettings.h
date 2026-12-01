@@ -91,10 +91,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Theme") int32 TaglineSize = 20;
 	UPROPERTY(Config, EditAnywhere, Category = "Theme") int32 TaglineLetterSpacing = 320;
 	UPROPERTY(Config, EditAnywhere, Category = "Theme") int32 MenuSize = 30;
-	/** Width of the selected-row band and the dividers under menu items (px). */
-	UPROPERTY(Config, EditAnywhere, Category = "Theme") float MenuRowWidth = 420.0f;
-	/** Start-screen controls as one row of keycaps along the bottom (user 2026-11-17: "put controls at the bottom"). */
-	UPROPERTY(Config, EditAnywhere, Category = "Legend") bool bLegendBottomRow = false;
 	UPROPERTY(Config, EditAnywhere, Category = "Theme") int32 MenuLetterSpacing = 160;
 	UPROPERTY(Config, EditAnywhere, Category = "Theme") int32 SmallSize = 15;
 	UPROPERTY(Config, EditAnywhere, Category = "Theme") FLinearColor TextColor = FLinearColor(0.93f, 0.94f, 0.95f, 1.0f);

@@ -47,17 +47,6 @@ namespace FactoryKitStyle
 		return B;
 	}
 
-	/** A rounded panel or keycap: fill colour plus an outline (user 2026-11-17: keycap controls, panel end screen). */
-	inline FSlateBrush BoxBrush(const FLinearColor& Fill, const FLinearColor& Outline, float Radius = 4.0f, float Width = 1.5f)
-	{
-		FSlateBrush B;
-		B.DrawAs = ESlateBrushDrawType::RoundedBox;
-		B.TintColor = FSlateColor(Fill);
-		B.OutlineSettings = FSlateBrushOutlineSettings(FVector4(Radius, Radius, Radius, Radius), FSlateColor(Outline), Width);
-		B.OutlineSettings.RoundingType = ESlateBrushRoundingType::FixedRadius;
-		return B;
-	}
-
 	/** Ease-out step toward Target over about Seconds. */
 	inline float EaseTo(float Current, float Target, float DeltaTime, float Seconds)
 	{
